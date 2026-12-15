@@ -1,0 +1,176 @@
+<!-- Page Heading -->
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">INVENTORY MANAGEMENT</span>
+    <h1>Categories</h1>
+    <p>Manage and organize your inventory categories.</p>
+  </div>
+
+  <button class="primary-button" (click)="openAddForm()">
+    + Add Category
+  </button>
+</section>
+
+<!-- Messages -->
+<div *ngIf="successMessage" class="success-message">
+  {{ successMessage }}
+</div>
+
+<div *ngIf="errorMessage" class="error-message">
+  {{ errorMessage }}
+</div>
+
+<!-- Category Summary -->
+<section class="stats-grid">
+  <div class="stat-card">
+    <span>Total Categories</span>
+    <h2>{{ categories.length }}</h2>
+    <p>Categories registered in your system</p>
+  </div>
+</section>
+
+<!-- Add / Edit Form -->
+<section class="form-section" *ngIf="isFormOpen">
+
+  <div class="form-heading">
+    <div>
+      <h2>{{ editingCategoryId ? 'Edit Category' : 'Add New Category' }}</h2>
+      <p>Enter the category information below.</p>
+    </div>
+
+    <button class="close-button" type="button" (click)="closeForm()">
+      ×
+    </button>
+  </div>
+
+  <form #categoryForm="ngForm" (ngSubmit)="saveCategory()">
+
+    <div class="form-group">
+      <label>Category Name <span>*</span></label>
+
+      <input type="text"
+             name="name"
+             [(ngModel)]="formData.name"
+             placeholder="Enter category name"
+             maxlength="100"
+             required />
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+
+      <textarea name="description"
+                [(ngModel)]="formData.description"
+                placeholder="Enter category description"
+                rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button"
+              class="secondary-button"
+              (click)="closeForm()"
+              [disabled]="isSaving">
+        Cancel
+      </button>
+
+      <button type="submit"
+              class="primary-button"
+              [disabled]="categoryForm.invalid || isSaving">
+        {{ isSaving ? 'Saving...' : (editingCategoryId ? 'Update Category' : 'Save Category') }}
+      </button>
+    </div>
+
+  </form>
+</section>
+
+<!-- Categories Table -->
+<section class="transactions-section">
+
+  <div class="table-heading">
+    <div>
+      <h2>All Categories</h2>
+      <p>View and manage your category records.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadCategories()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="table-toolbar">
+    <input type="text"
+           [(ngModel)]="searchTerm"
+           placeholder="Search category name or description..."
+           aria-label="Search categories" />
+
+    <button type="button"
+            class="clear-button"
+            *ngIf="searchTerm"
+            (click)="clearSearch()">
+      Clear
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-message">
+    Loading categories...
+  </div>
+
+  <div class="table-container" *ngIf="!isLoading">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Category ID</th>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let category of filteredCategories">
+          <td>#{{ category.id }}</td>
+
+          <td>
+            <strong>{{ category.name }}</strong>
+          </td>
+
+          <td>
+            {{ category.description || 'No description available' }}
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button type="button"
+                      class="edit-button"
+                      (click)="openEditForm(category)">
+                Edit
+              </button>
+
+              <button type="button"
+                      class="delete-button"
+                      (click)="deleteCategory(category)">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredCategories.length === 0">
+          <td colspan="4" class="empty-state">
+            {{ searchTerm ? 'No matching categories found.' : 'No categories found. Add your first category.' }}
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+  </div>
+
+  <p class="table-footer" *ngIf="!isLoading">
+    Showing {{ filteredCategories.length }} of {{ categories.length }} categories
+  </p>
+
+</section>

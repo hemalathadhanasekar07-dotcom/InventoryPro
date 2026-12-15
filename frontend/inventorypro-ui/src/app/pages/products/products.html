@@ -1,0 +1,231 @@
+
+<div class="products-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">INVENTORY MANAGEMENT</span>
+      <h1>Products</h1>
+      <p>Manage your products, pricing and stock details.</p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add Product
+    </button>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Products</span>
+      <h2>{{ products.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Low Stock Products</span>
+      <h2>{{ lowStockCount }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Out of Stock</span>
+      <h2>{{ outOfStockCount }}</h2>
+    </div>
+  </div>
+
+  <section class="form-section" *ngIf="isFormOpen">
+
+    <div class="form-heading">
+      <div>
+        <h2>{{ editingProductId ? 'Edit Product' : 'Add New Product' }}</h2>
+        <p>Enter the product details below.</p>
+      </div>
+
+      <button type="button" class="close-button" (click)="closeForm()">✕</button>
+    </div>
+
+    <form (ngSubmit)="saveProduct()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" name="name" [(ngModel)]="formData.name"
+                 placeholder="Enter product name" required>
+        </div>
+
+        <div class="form-group">
+          <label>SKU *</label>
+          <input type="text" name="sku" [(ngModel)]="formData.sku"
+                 placeholder="Enter SKU" required>
+        </div>
+
+        <div class="form-group">
+          <label>Category *</label>
+          <select name="categoryId" [(ngModel)]="formData.categoryId" required>
+            <option [ngValue]="0">Select Category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Unit Price *</label>
+          <input type="number" name="unitPrice" [(ngModel)]="formData.unitPrice"
+                 min="0" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity In Stock *</label>
+          <input type="number" name="quantityInStock"
+                 [(ngModel)]="formData.quantityInStock" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label>Minimum Stock Level *</label>
+          <input type="number" name="minimumStockLevel"
+                 [(ngModel)]="formData.minimumStockLevel" min="0" required>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Description</label>
+          <textarea name="description" [(ngModel)]="formData.description"
+                    rows="3" placeholder="Enter product description"></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Product Image</label>
+
+          <div class="image-upload-area">
+            <input type="file"
+                   id="productImage"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   (change)="onImageSelected($event)">
+
+            <div class="image-preview" *ngIf="imagePreview">
+              <img [src]="imagePreview" alt="Product preview">
+              <button type="button" class="remove-image-button"
+                      (click)="removeSelectedImage()">
+                Remove Image
+              </button>
+            </div>
+
+            <p *ngIf="!imagePreview">Choose JPG, PNG or WEBP image (Max 5 MB)</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button type="submit" class="save-button" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : (editingProductId ? 'Update Product' : 'Save Product') }}
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="transactions-section">
+
+    <div class="table-heading">
+      <div>
+        <h2>Product List</h2>
+        <p>View and manage all available products.</p>
+      </div>
+
+      <button class="refresh-button" (click)="loadProducts()">↻ Refresh</button>
+    </div>
+
+    <div class="filter-section">
+      <input type="text" [(ngModel)]="searchTerm"
+             placeholder="Search products..." name="searchTerm">
+
+      <select [(ngModel)]="selectedCategoryId" name="selectedCategoryId">
+        <option [ngValue]="0">All Categories</option>
+        <option *ngFor="let category of categories" [ngValue]="category.id">
+          {{ category.name }}
+        </option>
+      </select>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-message">Loading products...</div>
+
+    <div class="table-container" *ngIf="!isLoading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Product Name</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Unit Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let product of filteredProducts">
+            <td>{{ product.id }}</td>
+
+            <td class="image-cell">
+              <img *ngIf="product.imageUrl; else noImage"
+                   [src]="getImageUrl(product.imageUrl)"
+                   [alt]="product.name"
+                   class="product-thumbnail"
+                   (error)="onTableImageError($event)">
+
+              <ng-template #noImage>
+                <span class="no-image">No Image</span>
+              </ng-template>
+            </td>
+
+            <td>{{ product.name }}</td>
+            <td>{{ product.sku }}</td>
+            <td>{{ product.categoryName }}</td>
+            <td>{{ product.unitPrice | currency:'INR' }}</td>
+            <td>{{ product.quantityInStock }}</td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="getStockStatusClass(product)">
+                {{ getStockStatus(product) }}
+              </span>
+            </td>
+
+            <td class="action-cell">
+              <button class="edit-button"
+                      (click)="openEditForm(product)">
+                Edit
+              </button>
+
+              <button class="delete-button"
+                      (click)="deleteProduct(product.id)">
+                Delete
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredProducts.length === 0">
+            <td colspan="9" class="empty-message">No products found.</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </section>
+
+</div>

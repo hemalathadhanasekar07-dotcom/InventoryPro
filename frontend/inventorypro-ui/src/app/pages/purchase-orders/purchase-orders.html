@@ -1,0 +1,285 @@
+﻿<div class="purchase-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Purchase Orders</h1>
+      <p>Manage supplier orders and track incoming stock.</p>
+    </div>
+
+    <button class="add-button" (click)="openForm()">
+      + Create Purchase Order
+    </button>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span>Total Orders</span>
+      <h2>{{ orders.length }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Order Value</span>
+      <h2>{{ getTotalOrderValue() | currency:'INR' }}</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Pending Orders</span>
+      <h2>{{ getPendingOrders() }}</h2>
+    </div>
+  </div>
+
+  <div class="content-card" *ngIf="!isFormOpen && !selectedOrder">
+
+    <div class="table-heading">
+      <h2>Purchase Order History</h2>
+
+      <input
+        type="text"
+        placeholder="Search order or supplier..."
+        [(ngModel)]="searchTerm">
+    </div>
+
+    <div class="loading" *ngIf="isLoading">
+      Loading purchase orders...
+    </div>
+
+    <div class="table-wrapper" *ngIf="!isLoading">
+      <table>
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Supplier</th>
+            <th>Order Date</th>
+            <th>Expected Delivery</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let order of filteredOrders">
+            <td class="order-number">{{ order.orderNumber }}</td>
+            <td>{{ order.supplierName }}</td>
+            <td>{{ order.orderDate | date:'dd MMM yyyy' }}</td>
+            <td>
+              {{ order.expectedDeliveryDate
+                ? (order.expectedDeliveryDate | date:'dd MMM yyyy')
+                : 'Not specified' }}
+            </td>
+            <td class="amount">
+              {{ order.totalAmount | currency:'INR' }}
+            </td>
+            <td>
+              <span class="status"
+                [ngClass]="getStatusClass(order.status)">
+                {{ order.status }}
+              </span>
+            </td>
+            <td>
+              <button class="view-button" (click)="viewOrder(order.id)">
+                View
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredOrders.length === 0">
+            <td colspan="7" class="empty-state">
+              No purchase orders found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="content-card form-card" *ngIf="isFormOpen">
+
+    <div class="section-heading">
+      <div>
+        <h2>Create Purchase Order</h2>
+        <p>Enter supplier and product details.</p>
+      </div>
+
+      <button class="close-button" (click)="closeForm()">✕</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Supplier *</label>
+        <select [(ngModel)]="supplierId">
+          <option [ngValue]="0">Select Supplier</option>
+          <option *ngFor="let supplier of suppliers"
+            [ngValue]="supplier.id">
+            {{ supplier.name }}
+          </option>
+        </select>
+
+        <small *ngIf="suppliers.length === 0">
+          No active suppliers available. Add a supplier first.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Expected Delivery Date</label>
+        <input type="date" [(ngModel)]="expectedDeliveryDate">
+      </div>
+    </div>
+
+    <div class="items-heading">
+      <h3>Order Items</h3>
+      <button class="secondary-button" (click)="addItem()">
+        + Add Product
+      </button>
+    </div>
+
+    <div class="item-row" *ngFor="let item of items; let i = index">
+
+      <div class="form-group product-field">
+        <label>Product *</label>
+        <select [(ngModel)]="item.productId"
+          (ngModelChange)="onProductChange(i)">
+          <option [ngValue]="0">Select Product</option>
+          <option *ngFor="let product of products"
+            [ngValue]="product.id">
+            {{ product.name }} ({{ product.sku }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Quantity *</label>
+        <input type="number" min="1" [(ngModel)]="item.quantity">
+      </div>
+
+      <div class="form-group">
+        <label>Unit Price (₹) *</label>
+        <input type="number" min="0.01" step="0.01"
+          [(ngModel)]="item.unitPrice">
+      </div>
+
+      <div class="form-group">
+        <label>Subtotal</label>
+        <div class="subtotal">
+          {{ getItemTotal(item) | currency:'INR' }}
+        </div>
+      </div>
+
+      <button class="remove-button"
+        (click)="removeItem(i)"
+        [disabled]="items.length === 1"
+        title="Remove item">
+        ✕
+      </button>
+
+    </div>
+
+    <div class="form-group notes-group">
+      <label>Notes</label>
+      <textarea rows="3"
+        placeholder="Enter additional notes..."
+        [(ngModel)]="notes"></textarea>
+    </div>
+
+    <div class="total-section">
+      <span>Grand Total</span>
+      <h2>{{ grandTotal | currency:'INR' }}</h2>
+    </div>
+
+    <div class="form-actions">
+      <button class="cancel-button" (click)="closeForm()">
+        Cancel
+      </button>
+
+      <button class="add-button"
+        (click)="savePurchaseOrder()"
+        [disabled]="isSaving || suppliers.length === 0 || products.length === 0">
+        {{ isSaving ? 'Creating...' : 'Create Purchase Order' }}
+      </button>
+    </div>
+
+  </div>
+
+  <div class="content-card details-card" *ngIf="selectedOrder">
+
+    <div class="section-heading">
+      <div>
+        <h2>Purchase Order Details</h2>
+        <p>{{ selectedOrder.orderNumber }}</p>
+      </div>
+
+      <button class="close-button" (click)="closeDetails()">✕</button>
+    </div>
+
+    <div class="details-grid">
+      <div>
+        <span>Supplier</span>
+        <strong>{{ selectedOrder.supplierName }}</strong>
+      </div>
+
+      <div>
+        <span>Order Date</span>
+        <strong>{{ selectedOrder.orderDate | date:'dd MMM yyyy' }}</strong>
+      </div>
+
+      <div>
+        <span>Expected Delivery</span>
+        <strong>
+          {{ selectedOrder.expectedDeliveryDate
+            ? (selectedOrder.expectedDeliveryDate | date:'dd MMM yyyy')
+            : 'Not specified' }}
+        </strong>
+      </div>
+
+      <div>
+        <span>Status</span>
+        <strong>{{ selectedOrder.status }}</strong>
+      </div>
+    </div>
+
+    <h3>Products Ordered</h3>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of selectedOrder.items">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice | currency:'INR' }}</td>
+            <td>{{ item.totalPrice | currency:'INR' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="total-section">
+      <span>Grand Total</span>
+      <h2>{{ selectedOrder.totalAmount | currency:'INR' }}</h2>
+    </div>
+
+    <div class="notes-display" *ngIf="selectedOrder.notes">
+      <strong>Notes</strong>
+      <p>{{ selectedOrder.notes }}</p>
+    </div>
+
+  </div>
+
+</div>

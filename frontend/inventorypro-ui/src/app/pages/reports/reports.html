@@ -1,0 +1,235 @@
+
+<div class="reports-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Reports & Analytics</h1>
+      <p>Monitor inventory performance and stock movements.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadReports()">
+      ↻ Refresh Reports
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-message">
+    Loading reports...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Stock Overview -->
+  <h2 class="section-title">Stock Overview</h2>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="card-icon blue">▣</div>
+      <div>
+        <p>Total Products</p>
+        <h2>{{ summary.totalProducts }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon green">▤</div>
+      <div>
+        <p>Total Stock Units</p>
+        <h2>{{ summary.totalStockUnits }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon orange">!</div>
+      <div>
+        <p>Low Stock Products</p>
+        <h2>{{ summary.lowStockProducts }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon red">×</div>
+      <div>
+        <p>Out of Stock</p>
+        <h2>{{ summary.outOfStockProducts }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Inventory Valuation -->
+  <h2 class="section-title">Inventory Valuation</h2>
+
+  <div class="valuation-card">
+    <div>
+      <p>Total Inventory Value</p>
+      <h1>{{ totalStockValue | currency:'INR':'symbol':'1.2-2' }}</h1>
+      <span>Based on current stock quantity and unit price</span>
+    </div>
+    <div class="valuation-icon">₹</div>
+  </div>
+
+  <!-- Stock Movement -->
+  <h2 class="section-title">Stock Movement Report</h2>
+
+  <div class="movement-grid">
+
+    <div class="movement-card stock-in">
+      <p>Total Stock In</p>
+      <h2>{{ totalStockIn }}</h2>
+      <span>Units added</span>
+    </div>
+
+    <div class="movement-card stock-out">
+      <p>Total Stock Out</p>
+      <h2>{{ totalStockOut }}</h2>
+      <span>Units removed</span>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <h2 class="section-title">Transaction History</h2>
+
+  <div class="filter-card">
+
+    <div class="filter-field">
+      <label>Search Product</label>
+      <input type="text"
+             [(ngModel)]="searchText"
+             placeholder="Search product name...">
+    </div>
+
+    <div class="filter-field">
+      <label>From Date</label>
+      <input type="date" [(ngModel)]="startDate">
+    </div>
+
+    <div class="filter-field">
+      <label>To Date</label>
+      <input type="date" [(ngModel)]="endDate">
+    </div>
+
+    <button class="export-button" (click)="exportTransactions()">
+      ↓ Export CSV
+    </button>
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-heading">
+      <h3>Stock Transactions</h3>
+      <span>{{ filteredTransactions.length }} Records</span>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Transaction Type</th>
+            <th>Quantity</th>
+            <th>Previous Stock</th>
+            <th>New Stock</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let transaction of filteredTransactions">
+            <td>{{ transaction.productName }}</td>
+
+            <td>
+              <span class="transaction-badge"
+                    [ngClass]="transaction.transactionType.toLowerCase()">
+                {{ transaction.transactionType }}
+              </span>
+            </td>
+
+            <td>{{ transaction.quantity }}</td>
+            <td>{{ transaction.previousStock }}</td>
+            <td>{{ transaction.newStock }}</td>
+            <td>{{ transaction.createdAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+          </tr>
+
+          <tr *ngIf="!loading && filteredTransactions.length === 0">
+            <td colspan="6" class="empty-message">
+              No transactions found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Product-wise Inventory -->
+  <h2 class="section-title">Product-wise Inventory Report</h2>
+
+  <div class="table-card">
+
+    <div class="table-heading">
+      <h3>Product Stock Details</h3>
+      <span>{{ filteredProducts.length }} Products</span>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Available Stock</th>
+            <th>Minimum Stock</th>
+            <th>Unit Price</th>
+            <th>Stock Value</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let product of filteredProducts">
+
+            <td>{{ product.name }}</td>
+            <td>{{ product.sku }}</td>
+            <td>{{ product.categoryName || 'Uncategorized' }}</td>
+            <td>{{ product.quantityInStock }}</td>
+            <td>{{ product.minimumStockLevel }}</td>
+            <td>{{ product.unitPrice | currency:'INR':'symbol':'1.2-2' }}</td>
+
+            <td>
+              {{
+ (product.unitPrice * product.quantityInStock)
+                | currency:'INR':'symbol':'1.2-2'
+              }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="{
+                  'out-status': getStatus(product) === 'Out of Stock',
+                  'low-status': getStatus(product) === 'Low Stock',
+                  'in-status': getStatus(product) === 'In Stock'
+                }">
+                {{ getStatus(product) }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!loading && filteredProducts.length === 0">
+            <td colspan="8" class="empty-message">
+              No products found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

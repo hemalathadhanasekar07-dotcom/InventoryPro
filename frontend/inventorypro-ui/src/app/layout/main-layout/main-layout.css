@@ -1,0 +1,189 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f7fb;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #172554;
+  color: white;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: #38bdf8;
+  color: #172554;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.sidebar-brand h2 {
+  font-size: 20px;
+}
+
+.sidebar nav a {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+  .sidebar nav a {
+    padding: 13px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      background: #2563eb;
+      color: white;
+    }
+
+.sidebar-footer {
+  margin-top: auto;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 85px;
+  padding: 20px 30px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.breadcrumb {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.breadcrumb-divider {
+  margin: 0 10px;
+  color: #94a3b8;
+}
+
+.breadcrumb strong {
+  color: #172554;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.user-details strong,
+.user-details span {
+  display: block;
+}
+
+.user-details strong {
+  color: #172554;
+  font-size: 14px;
+}
+
+.user-details span {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.page-content {
+  padding: 30px;
+  font-family: Arial, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: 75px;
+    min-width: 75px;
+    padding: 15px 8px;
+  }
+
+    .sidebar-brand h2,
+    .sidebar nav a:not(.active),
+    .sidebar-footer {
+      display: none;
+    }
+
+  .main-content {
+    min-width: 0;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+}
+
+
+.logout-button {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 15px;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+  .logout-button:hover {
+    background: #fecaca;
+  }

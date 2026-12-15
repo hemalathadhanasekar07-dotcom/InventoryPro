@@ -1,0 +1,218 @@
+
+<div class="stock-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Stock Transactions</h1>
+      <p>Manage stock movements and monitor inventory levels.</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">📦</div>
+      <div>
+        <p>Total Products</p>
+        <h2>{{ summary.totalProducts }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">📊</div>
+      <div>
+        <p>Total Stock Units</p>
+        <h2>{{ summary.totalStockUnits }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">⚠️</div>
+      <div>
+        <p>Low Stock Products</p>
+        <h2>{{ summary.lowStockProducts }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon red">❌</div>
+      <div>
+        <p>Out of Stock</p>
+        <h2>{{ summary.outOfStockProducts }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Transaction Form -->
+  <div class="form-card">
+
+    <div class="section-heading">
+      <h2>Create Stock Transaction</h2>
+      <p>Add stock or remove stock from your inventory.</p>
+    </div>
+
+    <div class="transaction-tabs">
+      <button type="button"
+              [class.selected]="transactionType === 'StockIn'"
+              (click)="transactionType = 'StockIn'; errorMessage = ''; successMessage = ''">
+        + Stock In
+      </button>
+
+      <button type="button"
+              [class.selected]="transactionType === 'StockOut'"
+              (click)="transactionType = 'StockOut'; errorMessage = ''; successMessage = ''">
+        − Stock Out
+      </button>
+    </div>
+
+    <form (ngSubmit)="submitTransaction()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Select Product *</label>
+
+          <select name="productId"
+                  [(ngModel)]="productId"
+                  required>
+
+            <option [ngValue]="null">Choose a product</option>
+
+            <option *ngFor="let product of products"
+                    [ngValue]="product.id">
+              {{ getProductName(product) }}
+            </option>
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity *</label>
+
+          <input type="number"
+                 name="quantity"
+                 [(ngModel)]="quantity"
+                 min="1"
+                 placeholder="Enter quantity"
+                 required>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Notes</label>
+
+          <textarea name="notes"
+                    [(ngModel)]="notes"
+                    maxlength="500"
+                    rows="3"
+                    placeholder="Enter transaction notes (optional)">
+          </textarea>
+        </div>
+
+      </div>
+
+      <div *ngIf="errorMessage" class="alert error-alert">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert success-alert">
+        {{ successMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit"
+                class="submit-button"
+                [disabled]="saving">
+          {{
+ saving ? 'Processing...' :
+             transactionType === 'StockIn' ? 'Add Stock' : 'Remove Stock'
+          }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Transaction History -->
+  <div class="history-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>Transaction History</h2>
+        <p>View all stock movements.</p>
+      </div>
+
+      <button type="button"
+              class="refresh-button"
+              (click)="loadTransactions(); loadSummary()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="table-container">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Type</th>
+            <th>Quantity</th>
+            <th>Previous Stock</th>
+            <th>New Stock</th>
+            <th>Notes</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let transaction of transactions">
+
+            <td>#{{ transaction.id }}</td>
+
+            <td class="product-name">
+              {{ transaction.productName }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                    [class.stock-in]="transaction.transactionType === 'StockIn'"
+                    [class.stock-out]="transaction.transactionType === 'StockOut'">
+                {{ transaction.transactionType === 'StockIn' ? 'Stock In' : 'Stock Out' }}
+              </span>
+            </td>
+
+            <td>{{ transaction.quantity }}</td>
+
+            <td>{{ transaction.previousStock }}</td>
+
+            <td>{{ transaction.newStock }}</td>
+
+            <td>{{ transaction.notes || '-' }}</td>
+
+            <td>{{ transaction.createdAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+
+          </tr>
+
+          <tr *ngIf="!loading && transactions.length === 0">
+            <td colspan="8" class="empty-message">
+              No stock transactions found.
+            </td>
+          </tr>
+
+          <tr *ngIf="loading">
+            <td colspan="8" class="empty-message">
+              Loading transactions...
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
